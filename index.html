@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Photo Gallery</title>
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <div class="main-container">
+        <div class="title" id="appTitle">Photo Gallery</div>
+        <div class="subtitle" id="appSubtitle">Share your memories</div>
+        
+        
+        
+        <!-- Upload Section -->
+        <div class="upload-section">
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <div class="upload-text">Drop photos here or click to upload</div>
+                <div class="upload-subtext">JPG, PNG, HEIC, MP4, MOV files supported</div>
+            </div>
+            <input type="file" id="fileInput" multiple accept="image/*,video/*">
+            
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill"></div>
+                </div>
+            </div>
+            
+            <div class="upload-status"></div>
+        </div>
+
+        <!-- Media Stats -->
+        <div class="media-stats" id="mediaStats" aria-live="polite">
+            <!-- Filled dynamically: e.g., 123 images · 7 videos -->
+        </div>
+
+       
+
+        <!-- Download Section -->
+        <div class="download-section">
+            <button class="download-all-btn" id="downloadAllBtn" onclick="downloadAllPhotos()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/>
+                </svg>
+                Download All Photos
+            </button>
+            <div class="download-status" id="downloadStatus"></div>
+        </div>
+
+        <!-- Sorting Controls -->
+        <div class="sort-controls" id="sortControls">
+            <div class="sort-group">
+                <label for="sortBy">Sort by:</label>
+                <select id="sortBy" onchange="applyCombinedSorting()">
+                    <option value="captureTime-desc">Date Taken ↓</option>
+                    <option value="captureTime-asc">Date Taken ↑</option>
+                    <option value="uploadTime-desc">Upload ↓</option>
+                    <option value="uploadTime-asc">Upload ↑</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Gallery Section -->
+        <div class="gallery-section">
+            <div class="gallery-grid" id="galleryGrid">
+            </div>
+        </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox">
+        <div class="lightbox-close" onclick="closeLightbox()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M18.3 5.71a.996.996 0 0 0-1.41 0L12 10.59 7.11 5.7A.996.996 0 1 0 5.7 7.11L10.59 12 5.7 16.89a.996.996 0 1 0 1.41 1.41L12 13.41l4.89 4.89a.996.996 0 1 0 1.41-1.41L13.41 12l4.89-4.89c.38-.38.38-1.02 0-1.4z"/>
+            </svg>
+        </div>
+        <button class="lightbox-nav lightbox-prev" onclick="previousPhoto()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M15.41 16.59L10.83 12l4.58-4.59L14 6l-6 6 6 6 1.41-1.41z"/>
+            </svg>
+        </button>
+        <button class="lightbox-nav lightbox-next" onclick="nextPhoto()">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M8.59 16.59L13.17 12 8.59 7.41 10 6l6 6-6 6-1.41-1.41z"/>
+            </svg>
+        </button>
+        <div class="lightbox-content">
+            <img id="lightboxImage" style="display: none;">
+            <video id="lightboxVideo" controls preload="metadata" style="display: none;"></video>
+        </div>
+        <div class="lightbox-info" id="lightboxInfo">
+            <div class="lightbox-counter" id="lightboxCounter"></div>
+            <div class="lightbox-date" id="lightboxDate"></div>
+            <div class="lightbox-uploader" id="lightboxUploader"></div>
+        </div>
+    </div>
+
+    <!-- Authentication Modal -->
+    <div class="auth-modal" id="authModal">
+        <div class="auth-content">
+            <div class="auth-header">
+                <h2 id="authTitle">Photo Gallery</h2>
+                <p id="authSubtitleText">Enter the password to continue</p>
+            </div>
+            <form id="authForm" class="auth-form">
+                <!-- Visually hidden username field for accessibility and autofill -->
+                <div style="position:absolute; left:-10000px; top:auto; width:1px; height:1px; overflow:hidden;">
+                    <label for="authUsername">Username</label>
+                    <input type="text" id="authUsername" name="username" autocomplete="username" tabindex="-1" aria-hidden="true">
+                </div>
+                <div class="input-group">
+                    <label for="authPassword">Password:</label>
+                    <div class="password-input-container">
+                        <input type="password" id="authPassword" required placeholder="Enter password" autocomplete="current-password">
+                        <button type="button" class="password-toggle-btn" onclick="togglePasswordVisibility()" aria-label="Toggle password visibility">
+                            <span id="passwordToggleIcon">👁️</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <label for="authName">Your Name:</label>
+                    <input type="text" id="authName" required placeholder="Enter your name" autocomplete="name">
+                </div>
+                <button type="submit" class="auth-submit">Enter Gallery</button>
+                <div class="auth-error" id="authError"></div>
+            </form>
+        </div>
+    </div>
+
+    <script src="assets/js/gallery.js"></script>
+</body>
+</html>

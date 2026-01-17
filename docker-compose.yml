@@ -1,0 +1,104 @@
+# ==============================================================================
+# Docker Compose Configuration for Photo Share Application
+# ==============================================================================
+# Quick deployment configuration with sensible defaults
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  photo-share:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: photo-share-app
+    restart: unless-stopped
+
+    # Port mapping - map container port 3000 to host port 3000
+    # Change the first number to use a different host port (e.g., "8080:3000")
+    ports:
+      - "3000:3000"
+
+    # Environment variables - customize these for your deployment
+    environment:
+      # Application Configuration
+      - EVENT_NAME=${EVENT_NAME:-My_Event}
+      - APP_PASSWORD=${APP_PASSWORD:-changeThisPassword123!}
+      - PASSWORD_SALT=${PASSWORD_SALT:-generate-random-salt-here}
+
+      # Branding & Appearance
+      - APP_TITLE=${APP_TITLE:-Photo Gallery}
+      - APP_SUBTITLE=${APP_SUBTITLE:-Share your memories}
+      - AUTH_TITLE=${AUTH_TITLE:-Photo Gallery}
+      - AUTH_SUBTITLE=${AUTH_SUBTITLE:-Enter the password to continue}
+
+      # Server Configuration
+      - PORT=3000
+      - NODE_ENV=production
+      - TRUST_PROXY=${TRUST_PROXY:-1}
+
+      # Storage Configuration (use Docker volume)
+      - STORAGE_PATH=/app/uploads
+
+      # Security & Access Control
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
+      - SESSION_DURATION_HOURS=${SESSION_DURATION_HOURS:-24}
+
+      # File Upload Configuration
+      - UPLOAD_MAX_SIZE=${UPLOAD_MAX_SIZE:-250MB}
+      - MAX_FILES_PER_UPLOAD=${MAX_FILES_PER_UPLOAD:-1000}
+      - ALLOWED_EXTENSIONS=${ALLOWED_EXTENSIONS:-jpg,jpeg,png,gif,heic,heif,mp4,mov,avi}
+      - THUMBNAIL_SIZE=${THUMBNAIL_SIZE:-300}
+
+      # Rate Limiting
+      - RATE_LIMIT_WINDOW_MS=${RATE_LIMIT_WINDOW_MS:-900000}
+      - RATE_LIMIT_MAX_REQUESTS=${RATE_LIMIT_MAX_REQUESTS:-100}
+      - AUTH_RATE_LIMIT_WINDOW_MS=${AUTH_RATE_LIMIT_WINDOW_MS:-900000}
+      - AUTH_RATE_LIMIT_MAX_ATTEMPTS=${AUTH_RATE_LIMIT_MAX_ATTEMPTS:-5}
+
+      # Notifications (optional)
+      - NTFY_ENABLED=${NTFY_ENABLED:-false}
+      - NTFY_SERVER=${NTFY_SERVER:-https://ntfy.sh}
+      - NTFY_TOPIC=${NTFY_TOPIC:-}
+      - NTFY_TOKEN=${NTFY_TOKEN:-}
+      - NTFY_PRIORITY=${NTFY_PRIORITY:-3}
+
+    # Volume mounts - persist uploaded photos
+    volumes:
+      # Named volume for photo storage (recommended)
+      - photo-storage:/app/uploads
+
+      # Alternative: Mount a specific host directory
+      # Uncomment and customize the line below to use a host directory
+      # - /path/on/host/photos:/app/uploads
+
+      # Alternative: Mount a network share (NFS/CIFS)
+      # See docker-compose.advanced.yml for network share examples
+
+    # Health check configuration
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/health', (r) => {process.exit(r.statusCode === 200 ? 0 : 1)})"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+    # Resource limits (optional, uncomment to enable)
+    # deploy:
+    #   resources:
+    #     limits:
+    #       cpus: '2'
+    #       memory: 2G
+    #     reservations:
+    #       cpus: '0.5'
+    #       memory: 512M
+
+# Named volumes
+volumes:
+  photo-storage:
+    driver: local
+    # Optional: Specify driver options for the volume
+    # driver_opts:
+    #   type: none
+    #   o: bind
+    #   device: /path/on/host/photos

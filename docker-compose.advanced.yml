@@ -1,0 +1,109 @@
+# ==============================================================================
+# Advanced Docker Compose Configuration for Photo Share Application
+# ==============================================================================
+# This file provides examples for advanced deployment scenarios:
+# - Network share mounting (NFS/CIFS)
+# - Reverse proxy integration (Nginx)
+# - Custom network configuration
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  # Main photo share application
+  photo-share:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: photo-share-app
+    restart: unless-stopped
+
+    # Only expose to reverse proxy (not directly to host)
+    expose:
+      - "3000"
+
+    # Use .env file for configuration
+    env_file:
+      - .env
+
+    # Alternative: Explicit environment variables
+    # environment:
+    #   - EVENT_NAME=My_Wedding
+    #   - APP_PASSWORD=secure_password_here
+    #   - ALLOWED_ORIGINS=https://photos.example.com
+
+    # Volume configuration examples
+    volumes:
+      # Option 1: Named volume with NFS backend
+      - nfs-photo-storage:/app/uploads
+
+      # Option 2: Named volume with CIFS/SMB backend
+      # - cifs-photo-storage:/app/uploads
+
+      # Option 3: Direct bind mount to host directory
+      # - /mnt/photos:/app/uploads
+
+    networks:
+      - photo-share-network
+
+    # Wait for reverse proxy to be ready
+    depends_on:
+      - nginx
+
+  # Nginx reverse proxy (optional but recommended for production)
+  nginx:
+    image: nginx:alpine
+    container_name: photo-share-nginx
+    restart: unless-stopped
+
+    ports:
+      - "80:80"
+      - "443:443"
+
+    volumes:
+      # Mount nginx configuration
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      # Optional: SSL certificates
+      # - ./ssl:/etc/nginx/ssl:ro
+
+    networks:
+      - photo-share-network
+
+    depends_on:
+      - photo-share
+
+# Network configuration
+networks:
+  photo-share-network:
+    driver: bridge
+
+# Volume configurations for different storage backends
+volumes:
+  # NFS volume configuration
+  nfs-photo-storage:
+    driver: local
+    driver_opts:
+      type: nfs
+      # NFS server address and export path
+      o: addr=192.168.1.100,rw,nolock,soft
+      device: ":/export/photos"
+
+  # CIFS/SMB volume configuration
+  # Note: Requires docker-volume-cifs plugin or direct mount
+  # Install: docker plugin install --grant-all-permissions trajano/cifs-volume-plugin
+  cifs-photo-storage:
+    driver: local
+    driver_opts:
+      type: cifs
+      # SMB/CIFS share details
+      o: username=shareuser,password=sharepass,vers=3.0,file_mode=0777,dir_mode=0777
+      device: "//192.168.1.100/photos"
+
+  # Alternative: Use docker-volume-cifs plugin (if installed)
+  # cifs-photo-storage:
+  #   driver: trajano/cifs-volume-plugin
+  #   driver_opts:
+  #     share: "//192.168.1.100/photos"
+  #     username: "shareuser"
+  #     password: "sharepass"
+  #     vers: "3.0"
